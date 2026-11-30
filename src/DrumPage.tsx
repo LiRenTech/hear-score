@@ -6,6 +6,7 @@ import { DRUMS, drumDemoFile, type DrumMessage, type DrumResult } from "./lib/dr
 import { download } from "./lib/notes";
 import { loadMidi } from "./lib/midi";
 import DrumTimeline from "./components/DrumTimeline";
+import DrumPdfDialog from "./components/DrumPdfDialog";
 import Select from "./components/Select";
 import ThemePicker from "./components/ThemePicker";
 import WorkspaceNav from "./components/WorkspaceNav";
@@ -42,6 +43,7 @@ export default function DrumPage() {
   const [offset, setOffset] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [viewportWidth, setViewportWidth] = useState(700);
+  const [pdfOpen, setPdfOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const originalRef = useRef<HTMLAudioElement>(null);
   const drumsRef = useRef<HTMLAudioElement>(null);
@@ -72,6 +74,7 @@ export default function DrumPage() {
     for (const audio of [originalRef.current, drumsRef.current]) if (audio) audio.playbackRate = rate;
   }, [rate, track, drumUrl]);
   function clearResult() {
+    setPdfOpen(false);
     URL.revokeObjectURL(urlsRef.current.drums); urlsRef.current.drums = "";
     setDrumUrl(""); setResult(null); setProgress(0);
     sourceRef.current = "original"; setSource("original");
@@ -166,11 +169,11 @@ export default function DrumPage() {
   const shortcut = useEffectEvent(() => void togglePlay());
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.code !== "Space" || event.repeat || (event.target instanceof Element && event.target.closest('input, textarea, select, button, a, [role="combobox"], [role="listbox"], [contenteditable="true"]'))) return;
+      if (pdfOpen || event.code !== "Space" || event.repeat || (event.target instanceof Element && event.target.closest('input, textarea, select, button, a, [role="combobox"], [role="listbox"], [contenteditable="true"]'))) return;
       event.preventDefault(); shortcut();
     };
     window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [pdfOpen]);
   async function exportDrumMidi() {
     if (!track || !hits.length) return;
     try {
@@ -236,11 +239,12 @@ export default function DrumPage() {
         <div className="panel drum-score-panel">
           <div className="drum-score-heading"><h2>鼓谱与声音</h2><span>同一竖线 = 同一时刻</span><div className="drum-legend">{Object.entries(DRUMS).map(([key, item]) => <span key={key} style={{ color: item.color }}>{key === "hihat" ? "×" : "●"} {item.label}</span>)}</div></div>
           <DrumTimeline original={track?.samples} result={result} hits={hits} duration={duration} time={time} playing={playing} scale={scale} bpm={bpm} offset={offset} getTime={getTime} onSeek={seek} onWidth={setViewportWidth} />
-          <div className="drum-score-footer"><span>点击定位 · 空格播放 / 暂停 · 横向滚动查看<br />鼓谱为未量化落点图，符头表示敲击起点，暂不标注时值。</span><div><button disabled={!result || !track} onClick={() => result && track && download(encodeWav(result.samples, SAMPLE_RATE), "audio/wav", `${track.name.replace(/\.[^.]+$/, "")}-提取鼓声.wav`)}><Download size={14} />鼓声 WAV</button><button disabled={!hits.length} onClick={() => void exportDrumMidi()}><Download size={14} />鼓谱 MIDI</button></div></div>
+          <div className="drum-score-footer"><span>点击定位 · 空格播放 / 暂停 · 横向滚动查看<br />页面显示原始落点；PDF 按节奏量化，自动换行分页。</span><div><button disabled={!result || !track} onClick={() => result && track && download(encodeWav(result.samples, SAMPLE_RATE), "audio/wav", `${track.name.replace(/\.[^.]+$/, "")}-提取鼓声.wav`)}><Download size={14} />鼓声 WAV</button><button disabled={!hits.length} onClick={() => void exportDrumMidi()}><Download size={14} />鼓谱 MIDI</button><button className="drum-pdf-trigger" disabled={!hits.length || !track} aria-haspopup="dialog" onClick={() => { pause(); setPdfOpen(true); }}><Download size={14} />鼓谱 PDF</button></div></div>
           {result && !hits.length && <p className="drum-no-hits">当前没有保留的鼓点。可降低落点过滤，或换一段鼓声更清晰的音频；仍可试听和下载提取结果。</p>}
         </div>
       </section>
     </div></main>
+    {pdfOpen && track && <DrumPdfDialog hits={hits} title={track.name.replace(/\.[^.]+$/, "")} bpm={bpm} offset={offset} onClose={() => setPdfOpen(false)} />}
     {(["original", "drums"] as Source[]).map((kind) => <audio key={kind} ref={kind === "original" ? originalRef : drumsRef} src={(kind === "original" ? track?.url : drumUrl) || undefined} preload="auto"
       onLoadedMetadata={(e) => { e.currentTarget.currentTime = Math.min(timeRef.current, duration); e.currentTarget.playbackRate = rate; }}
       onTimeUpdate={(e) => { if (sourceRef.current === kind) updateTime(e.currentTarget.currentTime); }}

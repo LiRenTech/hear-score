@@ -5,6 +5,13 @@ JavaScript bundles. Third-party materials retain their original licenses.
 The Apache License 2.0 text included below also applies to the Apache-licensed
 components listed here. The project license does not replace third-party terms.
 
+VexFlow 4.2.5, jsPDF 4.2.1, and svg2pdf.js 2.9.0 are used for drum score
+engraving and local PDF export. Their MIT notices are included in the generated
+DEPENDENCY_LICENSES.txt. VexFlow's bundled Bravura music glyph outlines are
+by Steinberg Media Technologies GmbH, licensed under the SIL Open Font License
+1.1, with Reserved Font Name "Bravura". The full font notice and license are in
+licenses/Bravura-OFL.txt. Source: https://github.com/steinbergmedia/bravura
+
 Spotify Basic Pitch 1.0.1 (including its bundled model)
 Copyright 2022 Spotify AB.
 License: Apache-2.0

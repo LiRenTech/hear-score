@@ -40,12 +40,15 @@ npm run preview # 预览构建产物
 2. 在 Worker 中进行谐波／打击乐分离（HPSS），生成可实际播放的打击乐音频。可以停止计算、换文件，或调整旋律抑制后重新提取。
 3. 在「原音 / 提取鼓声」间切换试听，保留播放位置；支持半速、0.75 倍速和空格播放 / 暂停。
 4. 原音波形、提取鼓声波形、对数频率频谱、五线谱落点及三个鼓件行共享时间轴与播放竖线。点击图面跳转，左右键微调 1 秒，Home / End 跳到首尾；支持缩放、全曲视图及播放时跟随滚动。
-5. 落点过滤即时生效。BPM 与首拍位置用于手动 4/4 参考网格，不执行节拍估计或量化。五线谱上的符头表示敲击起点，暂不推断时值；不是可直接打印演奏的完整鼓谱。
+5. 落点过滤即时生效。BPM 与首拍位置用于手动 4/4 参考网格，不执行节拍估计。页面中的五线谱是未量化落点图，符头表示敲击起点。
 6. 导出提取音频为单声道 22050 Hz WAV，或导出当前过滤后的鼓谱 MIDI。MIDI 使用 GM 打击乐通道 10（零起始 channel 9），底鼓 36、军鼓 38、镲类暂映射闭镲 42，保留秒级时间。
+7. 点击「鼓谱 PDF」查看打印预览并直接下载 A4 纵向乐谱。支持编辑标题、4/4 / 3/4 / 2/4 / 6/8 拍号和八分／十六分音符精度；使用当前过滤后的鼓点、BPM 和首拍位置。谱面包含打击乐谱号、鼓件图例、双声部、符杠、休止符、小节号、终止线与页码，并按音符密度换行分页。首拍前的落点保留在第 1 小节之前。
+
+PDF 将落点吸附至最近的节奏网格，同鼓件同格合并并在预览提示。量化仅影响 PDF，不改变播放、时间轴或 MIDI。当前不处理三连音、变速和中途变拍，鼓件分类仍需人工校对。音符和谱线以矢量路径写入 PDF；中文标题与说明使用本机字体绘制，避免缺字。排版依赖随站点打包，仅在打开 PDF 预览时加载，无外部字体或服务请求。
 
 当前分离方法抑制持续的谐波成分，**不是专门训练的架子鼓分轨模型，无法保证只剩架子鼓**。可能保留人声辅音、钢琴起音、其他打击乐，并削弱鼓尾音。底鼓、军鼓、镲类通过频带起音启发式估计，可能错分或漏检；暂不细分通鼓、开闭镲、吊镲，也未用真实歌曲标注集评测准确率。需要更干净的歌曲鼓轨时，后续可接入专门的分轨模型。
 
-算法采用独立实现的居中 STFT、双向中值滤波软掩码与归一化重叠相加，参考 [AudioLabs 的 Harmonic–Percussive Separation](https://www.audiolabs-erlangen.de/resources/MIR/FMP/C8/C8S1_HPS.html)。分批计算带上下文的频谱，避免为整首歌保存所有复数频谱；无新运行依赖、外部服务或模型下载。
+算法采用独立实现的居中 STFT、双向中值滤波软掩码与归一化重叠相加，参考 [AudioLabs 的 Harmonic–Percussive Separation](https://www.audiolabs-erlangen.de/resources/MIR/FMP/C8/C8S1_HPS.html)。分批计算带上下文的频谱，避免为整首歌保存所有复数频谱；音频分析无需外部服务或模型下载。
 
 ## 哼唱出谱
 
@@ -64,7 +67,7 @@ npm run preview # 预览构建产物
 - 真实模型推理，不是根据文件名生成谱子。内置示例也会生成 WAV 后经过同一条解码 / 识别流程。
 - Basic Pitch 更适合单一乐器、清晰独奏，支持复音，但不执行人声 / 乐器分轨。完整歌曲中的鼓声、混响、伴奏与人声可能造成错音、漏音或八度错误。
 - 分块交界使用 0.5 秒上下文并合并连续音，仍可能误合并贴近边界的重复同音。
-- 第一版没有音符拖拽编辑、MusicXML、PDF 导出、工程持久化。刷新页面会清空当前音频和结果。
+- 第一版没有音符拖拽编辑、MusicXML 或工程持久化。PDF 导出目前仅在架子鼓页面提供。刷新页面会清空当前音频和结果。
 - 支持现代桌面浏览器，推荐 Chrome / Edge；移动设备性能与内存可能限制长音频。WASM 失败时尝试 CPU 后端。
 - 音频不发送到服务器。浏览器只请求站点静态资源、模型与 WASM 文件，无分析埋点、第三方字体或外部 API 请求。
 
@@ -81,6 +84,7 @@ npm run preview # 预览构建产物
 - `src/components/`：钢琴卷帘。
 - `src/DrumPage.tsx`、`src/components/DrumTimeline.tsx`：独立扒鼓页面与共享时间轴的鼓谱、波形、频谱。
 - `src/lib/drums.ts`、`src/drums.worker.ts`：浏览器内 HPSS、起音分类和合成鼓组示例。
+- `src/lib/drum-score.ts`、`src/lib/drum-score-pdf.ts`、`src/components/DrumPdfDialog.tsx`：鼓点量化、VexFlow 乐谱排版、打印预览及 jsPDF / svg2pdf 矢量 PDF 导出。
 - `src/HummingPage.tsx`：哼唱出谱工作台、实时反馈、原音 / MIDI 回放和导出。
 - `src/humming-capture.worklet.js`、`src/lib/humming-recorder.ts`：PCM 采集、麦克风生命周期、录音时长限制和 WAV 保存。
 - `src/lib/humming.ts`：单声部 YIN 音高检测、噪声门限和连续音符合并。
@@ -106,6 +110,8 @@ Copyright 2026 LiRenTech。
 - [Tone.js MIDI](https://github.com/Tonejs/Midi)，MIT。
 - [React](https://github.com/facebook/react)，MIT。
 - [Lucide](https://github.com/lucide-icons/lucide)，ISC，包含源自 Feather 的 MIT 授权内容。
+- [VexFlow](https://github.com/vexflow/vexflow)、[jsPDF](https://github.com/parallax/jsPDF)、[svg2pdf.js](https://github.com/yWorks/svg2pdf.js)，MIT，用于本地乐谱排版和 PDF 导出。
+- VexFlow 内置的 Bravura 音乐字形采用 SIL OFL 1.1，许可见 [Bravura-OFL.txt](public/licenses/Bravura-OFL.txt)。
 
 补充的模型、推理依赖许可见 [第三方声明](public/THIRD_PARTY_NOTICES.txt)。安装依赖和构建时会复制项目许可、模型及 WASM 声明；Vite 还会为主线程打包的依赖生成 `DEPENDENCY_LICENSES.txt`。发布时请保留这些文件及模型、WASM 目录内的许可文件。
 
