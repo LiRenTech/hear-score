@@ -30,3 +30,17 @@ test("MIDI import rejects invalid, empty and overlong files", async () => {
   midi.addTrack().addNote({ midi: 60, time: 300, duration: 1 });
   await assert.rejects(readMidi(midiFile(midi)), /最长 5 分钟/);
 });
+
+test("MIDI import keeps the initial meter and the tempo map for score alignment", async () => {
+  const Midi = await loadMidi();
+  const midi = new Midi();
+  midi.header.setTempo(120);
+  midi.header.tempos.push({ ticks: midi.header.ppq * 4, bpm: 60 });
+  midi.header.timeSignatures.push({ ticks: 0, timeSignature: [6, 8] });
+  midi.header.update();
+  midi.addTrack().addNote({ midi: 67, ticks: 0, durationTicks: midi.header.ppq * 6, velocity: 0.8 });
+  const track = await readMidi(midiFile(midi));
+  assert.equal(track.meter, "6/8");
+  assert.deepEqual(track.tempos, [{ time: 0, bpm: 120 }, { time: 2, bpm: 60 }]);
+  assert.equal(track.duration, 4);
+});

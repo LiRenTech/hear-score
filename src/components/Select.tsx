@@ -18,12 +18,15 @@ export default function Select<T extends string>({ label, value, options, onChan
   const selected = Math.max(0, options.findIndex((option) => option.value === value));
   const [active, setActive] = useState(selected);
   const close = () => menu.current?.hidePopover();
-  const show = () => { setActive(selected); menu.current?.showPopover(); };
-  const choose = (index: number) => {
+  const show = () => { setActive(selected); menu.current?.showPopover(); setOpen(true); };
+  const choose = (index: number, pointer = false) => {
     if (disabled) return;
     onChange(options[index].value);
     close();
-    trigger.current?.focus({ preventScroll: true });
+    // After pointer selection, return Space to the transport. Keyboard
+    // selection keeps focus here for further combobox navigation.
+    if (pointer && trigger.current?.closest(".melody-score")) trigger.current.blur();
+    else trigger.current?.focus({ preventScroll: true });
   };
   useLayoutEffect(() => {
     if (disabled) menu.current?.hidePopover();
@@ -97,7 +100,7 @@ export default function Select<T extends string>({ label, value, options, onChan
             className={`select-option ${index === active ? "is-active" : ""}`}
             onPointerMove={() => setActive(index)}
             onMouseDown={(event) => event.preventDefault()}
-            onClick={() => choose(index)}>
+            onClick={event => choose(index, event.detail > 0)}>
             <span>{option.label}</span>
             {value === option.value && <Check size={14} aria-hidden="true" />}
           </div>

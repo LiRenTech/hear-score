@@ -1,0 +1,89 @@
+.score-panel > .notation,
+.notation-message {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.notation-message {
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.notation-controls, .notation-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 21px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+.notation-controls {
+  background: var(--roll-black);
+  border-bottom: 1px solid var(--line);
+}
+.notation-controls .select-trigger { font-size: 12px; padding: 5px 8px; gap: 8px; }
+.notation-follow { margin-left: auto; font-size: 12px; padding: 6px 8px; }
+.notation-follow[aria-pressed="true"] { color: var(--purple); background: var(--soft); }
+.notation-footer { justify-content: space-between; font-size: 11px; }
+.notation-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overflow-anchor: none;
+  scrollbar-gutter: stable;
+  outline-offset: -2px;
+}
+.notation-paper { margin: 18px 24px 36px; position: relative; }
+.notation-line { position: absolute; width: 100%; cursor: pointer; user-select: none; }
+.notation-line.is-current { background: color-mix(in srgb, var(--note) 4%, transparent); }
+.notation-line > svg, .staff-line, .staff-line svg { width: 100%; height: 100%; display: block; }
+.measure-label {
+  position: absolute;
+  top: 8px;
+  font: 11px ui-monospace, monospace;
+  color: var(--muted);
+  padding: 2px 5px;
+  pointer-events: none;
+}
+.measure-label.is-active { color: var(--on-accent); background: var(--accent-fill); }
+.numbered-line { fill: currentColor; text-anchor: middle; dominant-baseline: central; font: 600 23px ui-sans-serif, system-ui, sans-serif; }
+.numbered-rest { opacity: 0.65; }
+.numbered-alteration { font-size: 16px; }
+.score-symbol { color: var(--text); }
+.staff-line .score-symbol { pointer-events: bounding-box; }
+.score-symbol:hover, .score-symbol.is-sounding { color: var(--purple); }
+.notation-cursor {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+  left: var(--cursor-x);
+  top: 22%;
+  bottom: 10%;
+  width: 2px;
+  background: var(--playhead);
+  opacity: 0.85;
+}
+.notation-line.is-current .notation-cursor { display: block; }
+.notation-cursor::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  border: 4px solid transparent;
+  border-top: 6px solid var(--playhead);
+}
+@media (max-width: 760px) {
+  .score-panel > .notation { flex: auto; height: max(420px, 68dvh); }
+}
+@container (max-width: 610px) {
+  .notation-controls, .notation-footer { padding: 8px 12px; gap: 6px; }
+  .notation-controls .select-trigger { font-size: 11px; padding: 5px 6px; }
+  .notation-footer { font-size: 10px; }
+}

@@ -1,7 +1,7 @@
 import type { DrumHit, DrumKind } from "./drums";
 
-export const METERS = ["4/4", "3/4", "2/4", "6/8"] as const;
-export type Meter = typeof METERS[number];
+import { METERS, type Meter } from "./meter";
+export { METERS, type Meter };
 export interface DrumScoreOptions {
   title: string;
   bpm: number;

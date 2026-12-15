@@ -1562,3 +1562,21 @@ input[type="range"]::-moz-range-progress {
 @media (480px < width <= 760px) {
   .product-intro { min-height: 137px; }
 }
+
+/* Keep the view switch beside the filename even when playback needs its own row. */
+.melody-score .track-name { flex: 0 1 auto; }
+.melody-score .status-pill { margin-left: auto; }
+.view-select { flex: none; }
+.view-select .select-trigger { font-size: 12px; padding: 6px 9px; }
+.melody-score { container-type: inline-size; }
+@container (max-width: 895px) {
+  .melody-score .score-toolbar { flex-wrap: wrap; gap: 10px; }
+  .melody-score .track-header { flex-basis: 100%; }
+  .melody-score .zoom-controls { margin-left: auto; }
+}
+@container (max-width: 490px) {
+  .melody-score .track-header { gap: 7px; }
+  .melody-score .view-select .select-trigger { font-size: 11px; padding: 6px; gap: 6px; }
+  .melody-score .zoom-controls { margin-left: 0; }
+  .melody-score .player-controls { gap: 8px; }
+}

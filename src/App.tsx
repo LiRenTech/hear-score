@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import {
   AudioLines,
   Github,
@@ -34,6 +34,10 @@ import { readSettings, SETTINGS_KEY } from "./lib/settings";
 import PianoRoll from "./components/PianoRoll";
 import WorkspaceNav from "./components/WorkspaceNav";
 import { MAX_ZOOM } from "./lib/timeline";
+import { initialSettings, type ScoreMode } from "./lib/melody-score";
+
+const NotationView = lazy(() => import("./components/NotationView"));
+
 export default function App() {
   const [track, setTrack] = useState<Track | null>(null);
   const [rawNotes, setRawNotes] = useState<Note[]>([]);
@@ -50,8 +54,15 @@ export default function App() {
   const [playing, setPlaying] = useState(false);
   const [source, setSource] = useState<"audio" | "midi">("audio");
   const [rate, setRate] = useState(1);
+  const [view, setView] = useState<"roll" | ScoreMode>("roll");
+  const [scoreSettings, setScoreSettings] = useState(() => initialSettings());
+  const [scoreZoom, setScoreZoom] = useState(1);
   const [zoom, setZoom] = useState(1);
   const [minZoom, setMinZoom] = useState(0.01);
+  const zoomValue = view === "roll" ? zoom : scoreZoom;
+  const zoomMin = view === "roll" ? minZoom : 0.65;
+  const zoomMax = view === "roll" ? MAX_ZOOM : 1.8;
+  const changeZoom = view === "roll" ? setZoom : setScoreZoom;
   const [dragging, setDragging] = useState(false);
   const [help, setHelp] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -176,6 +187,7 @@ export default function App() {
       if (decoded.kind === "audio") decoded.demo = demo;
       trackRef.current = decoded;
       setTrack(decoded);
+      setScoreSettings(initialSettings(decoded.kind === "midi" ? decoded : undefined));
       if (decoded.kind === "audio") startAnalysis(decoded);
       else setPhase("idle");
     } catch (e) {
@@ -365,7 +377,7 @@ export default function App() {
           <aside className="sidebar">
             <section className="panel product-intro" aria-labelledby="product-title">
               <h1 id="product-title">在线 AI 扒谱与音频转 MIDI</h1>
-              <p>听谱 Hearscore 免费在浏览器本地识别 MP3、WAV 音符，支持钢琴卷帘、原音变速播放和 MIDI / JSON 导出。</p>
+              <p>听谱 Hearscore 免费在浏览器本地识别 MP3、WAV 音符，支持钢琴卷帘、简谱、五线谱、原音变速播放和 MIDI / JSON 导出。</p>
               <details>
                 <summary>使用步骤与识别范围</summary>
                 <ol>
@@ -373,7 +385,7 @@ export default function App() {
                   <li>等待识别，播放原音并调整音符过滤条件。</li>
                   <li>导出 MIDI，在音乐软件中继续编辑。</li>
                 </ol>
-                <p>音频不上传服务器。更适合清晰独奏；复杂混音可能出现错音、漏音，需要人工校对。当前不支持五线谱、MusicXML 或 PDF 导出。</p>
+                <p>音频不上传服务器。更适合清晰独奏；复杂混音可能出现错音、漏音，需要人工校对。简谱和五线谱可在线查看，暂不支持 MusicXML 或 PDF 导出。</p>
               </details>
             </section>
             <section
@@ -473,8 +485,8 @@ export default function App() {
               </div>
               <div className="tempo-setting">
                 <div>
-                  <label htmlFor="bpm">导出速度</label>
-                  <small>手动设定 · 用于 MIDI 导出</small>
+                  <label htmlFor="bpm">手动速度</label>
+                  <small>用于谱面与 MIDI 导出</small>
                 </div>
                 <div className="bpm-input">
                   <input
@@ -492,6 +504,7 @@ export default function App() {
                         Math.min(240, Number.isFinite(n) && n > 0 ? n : 110),
                       );
                       setBpm(next);
+                      if (bpmDraft !== String(bpm)) setScoreSettings(prev => ({ ...prev, autoTempo: false }));
                       setBpmDraft(String(next));
                     }}
                     onKeyDown={(e) => {
@@ -507,6 +520,7 @@ export default function App() {
                 onClick={() => {
                   setThreshold(0.3);
                   setMinDuration(0.12);
+                  setScoreSettings(initialSettings());
                   setBpm(110);
                   setBpmDraft("110");
                 }}
@@ -525,13 +539,13 @@ export default function App() {
             </div>
           </aside>
           <div className="main-column">
-            <section className="panel score-panel unified-score">
+            <section className="panel score-panel unified-score melody-score">
               {track?.kind === "audio" && (
                 <audio
                   ref={audioRef}
                   src={track.url}
                   onPlay={() => { if (source === "audio") setPlaying(true); }}
-                  onPause={() => { if (source === "audio") setPlaying(false); }}
+                  onPause={e => { if (source === "audio") { setTime(e.currentTarget.currentTime); setPlaying(false); } }}
                   onEnded={() => { if (source === "audio") setPlaying(false); }}
                   onTimeUpdate={(e) => { if (source === "audio") setTime(e.currentTarget.currentTime); }}
                 />
@@ -548,6 +562,14 @@ export default function App() {
                       ? `${track.kind === "audio" && track.demo ? "合成示例 · " : ""}${formatTime(Math.ceil(track.duration))} · ${track.kind === "midi" ? "MIDI" : "本地音频"}`
                       : "上传后自动开始识别，也可以先体验示例"}
                   </span>
+                </div>
+                <div className="view-select">
+                  <Select label="谱面视图" value={view} onChange={setView}
+                    options={[
+                      { value: "roll", label: "音频轨 + 钢琴卷帘" },
+                      { value: "numbered", label: "简谱" },
+                      { value: "staff", label: "五线谱" },
+                    ]} />
                 </div>
                 <span className={`status-pill ${busy ? "working" : ""}`}>
                   {busy ? (
@@ -600,21 +622,26 @@ export default function App() {
                   <div className="zoom-controls">
                     <button
                       aria-label="缩小"
-                      onClick={() => setZoom(Math.max(minZoom, zoom / 1.25))}
-                      disabled={zoom <= minZoom}
+                      onClick={() => changeZoom(Math.max(zoomMin, zoomValue / 1.25))}
+                      disabled={zoomValue <= zoomMin}
                     >
                       <Minus size={13} />
                     </button>
-                    <span>{Number((zoom * 100).toFixed(1))}%</span>
+                    <span>{Number((zoomValue * 100).toFixed(1))}%</span>
                     <button
                       aria-label="放大"
-                      onClick={() => setZoom(Math.min(MAX_ZOOM, zoom * 1.25))}
-                      disabled={zoom >= MAX_ZOOM}
+                      onClick={() => changeZoom(Math.min(zoomMax, zoomValue * 1.25))}
+                      disabled={zoomValue >= zoomMax}
                     >
                       <Plus size={13} />
                     </button>
-                    <button onClick={() => setZoom(minZoom)} disabled={!track}
-                      title="显示整段音频" aria-label="显示整段音频">全曲</button>
+                    {view === "roll" ? (
+                      <button onClick={() => setZoom(minZoom)} disabled={!track}
+                        title="显示整段音频" aria-label="显示整段音频">全曲</button>
+                    ) : (
+                      <button onClick={() => setScoreZoom(1)} disabled={scoreZoom === 1}
+                        aria-label="重置谱面缩放">还原</button>
+                    )}
                   </div>
                 <div className="export-wrap">
                   <button
@@ -662,7 +689,7 @@ export default function App() {
                   />
                 </div>
               )}
-              <PianoRoll
+              {view === "roll" ? <PianoRoll
                 interactionSettings={interactionSettings}
                 samples={track?.kind === "audio" ? track.samples : undefined}
                 notes={notes}
@@ -676,7 +703,13 @@ export default function App() {
                 onMinZoomChange={setMinZoom}
                 onSeek={seek}
                 empty={!track}
-              />
+              /> : (
+                <Suspense fallback={<div className="notation-message">正在加载乐谱…</div>}>
+                  <NotationView mode={view} track={track} notes={notes} processed={processed} busy={busy}
+                    bpm={bpm} settings={scoreSettings} onChange={setScoreSettings} zoom={scoreZoom}
+                    time={time} playing={playing} getPlaybackTime={getPlaybackTime} onSeek={seek} />
+                </Suspense>
+              )}
               {track && !notes.length && !busy && !error && (
                 <div className="no-notes">
                   {phase === "cancelled" && !rawNotes.length
@@ -734,10 +767,10 @@ export default function App() {
             </p>
             <ol>
               <li>
-                <b>看见旋律：</b>钢琴卷帘保留重叠音符，点击时间轴可以跳转原音。
+                <b>看见旋律：</b>在文件名旁切换钢琴卷帘、简谱或五线谱。点击波形或谱上的音符定位，按空格播放或暂停。
               </li>
               <li>
-                <b>边听边校对：</b>播放原音，放慢速度，调整过滤强度减少杂音。
+                <b>边听边校对：</b>可放慢原音、切换 MIDI 试听。简谱和五线谱可选择主旋律或全部音符，更改调号、拍号与节奏精度。
               </li>
               <li>
                 <b>带走灵感：</b>导出 MIDI 到你的音乐软件继续编辑，或导出 JSON
@@ -745,7 +778,7 @@ export default function App() {
               </li>
             </ol>
             <div className="help-note">
-              当前版本不做乐器分离、不自动识别速度与拍号。混音、人声、鼓声和混响可能导致错音、漏音。音符深浅表示模型响应强度，不是准确率。
+              自动估算的调号、速度和主旋律可能有误。音频默认按 4/4 拍显示，可在「调整谱面」输入手动速度。谱面量化只影响显示，试听与导出保留原始音符时间。
             </div>
             <button className="primary-button" onClick={() => setHelp(false)}>
               开始听谱 <ArrowUpRight size={16} />

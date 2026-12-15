@@ -27,5 +27,11 @@ export async function readMidi(file: File): Promise<MidiTrack> {
   if (!notes.length) throw new Error("这个 MIDI 文件没有可播放的音符。");
   const duration = notes.reduce((end, note) => Math.max(end, note.start + note.duration), 0);
   if (duration > MAX_SECONDS) throw new Error("MIDI 播放支持最长 5 分钟的文件。");
-  return { kind: "midi", name: file.name, duration, notes };
+  const { tempos, timeSignatures, keySignatures } = midi.header;
+  return {
+    kind: "midi", name: file.name, duration, notes,
+    tempos: tempos.map(({ time, bpm }) => ({ time: time ?? 0, bpm })),
+    meter: timeSignatures[0]?.timeSignature.join("/"),
+    key: keySignatures[0]?.key,
+  };
 }

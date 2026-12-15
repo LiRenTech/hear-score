@@ -17,6 +17,9 @@ export interface AudioTrack extends TrackInfo {
 export interface MidiTrack extends TrackInfo {
   kind: "midi";
   notes: Note[];
+  tempos: { time: number; bpm: number }[];
+  meter?: string;
+  key?: string;
 }
 export type Track = AudioTrack | MidiTrack;
 export type Phase =

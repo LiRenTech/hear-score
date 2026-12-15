@@ -98,7 +98,7 @@ export default function PianoRoll({
   const zoomAnchorRef = useRef<number | null>(null);
   const verticalZoomAnchorRef = useRef<number | null>(null);
   const followAfterRef = useRef(0);
-  const lastTimeRef = useRef(time);
+  const lastTimeRef = useRef<number | null>(null);
   const panRef = useRef<{ pointerId: number; x: number; y: number } | null>(null);
   const stopPan = useCallback(() => {
     const pan = panRef.current;
