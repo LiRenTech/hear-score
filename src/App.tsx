@@ -322,29 +322,42 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="听谱首页">
+        <div className="brand">
           <span className="brand-icon">
             <AudioLines size={24} />
           </span>
           <span>
             听谱 <small>HEARSCORE</small>
           </span>
-        </a>
+        </div>
         <WorkspaceNav />
         <div className="header-right">
-          <a className="help-button github-link" href="https://github.com/LiRenTech/hear-score"
-            target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看听谱源代码（新窗口打开）">
-            <Github size={16} aria-hidden="true" /><span>GitHub</span>
+          <a className="header-icon" href="https://github.com/LiRenTech/hear-score"
+            target="_blank" rel="noopener noreferrer" aria-label="GitHub" aria-description="查看听谱源代码（新窗口打开）">
+            <Github size={18} aria-hidden="true" />
           </a>
-          <span className="local-badge">
-            <span /> 浏览器内处理
-          </span>
-          <button className="help-button" onClick={() => setHelp(true)}>
-            <Info size={15} /> 使用指南
+          <a className="header-icon" href="https://www.bilibili.com/video/BV18xyYz6Eyy/"
+            target="_blank" rel="noopener noreferrer" aria-label="哔哩哔哩" aria-description="观看 B 站视频（新窗口打开）">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="m6 2 4 4m8-4-4 4" />
+              <rect x="2" y="6" width="20" height="15" rx="4" />
+              <path d="M8 12v3m8-3v3" strokeWidth="2.5" />
+            </svg>
+          </a>
+          <a className="header-icon" href="https://www.xiaohongshu.com/discovery/item/6b01bb330000000018027cb2?source=webshare&xhsshare=pc_web&xsec_token=AB3FGn1b9Mfb0ubJphFVB22x8o9OKmkGIvdLlaSFe9gto=&xsec_source=pc_share"
+            target="_blank" rel="noopener noreferrer" aria-label="小红书" aria-description="查看小红书笔记（新窗口打开）">
+            <svg width="26" height="18" viewBox="0 0 34 18" fill="none" stroke="currentColor"
+              strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2.5 6 1 12M5.5 3v11H4M8.5 6l1.5 6M14 3l-2.5 5h3L12 12h3m-3.5 3 4-1M17 5h4m-2 0v9m-3 0h6M24 5h5a1 1 0 0 1 1 1v3m-7 0h9v5h-2M26 3v12M32 4v.5" />
+            </svg>
+          </a>
+          <button className="header-icon" aria-label="使用指南" onClick={() => setHelp(true)}>
+            <Info size={18} aria-hidden="true" />
           </button>
           <span className="version">BETA 0.1</span>
-          <button className="help-button" aria-haspopup="dialog" aria-expanded={settingsOpen}
-            onClick={() => setSettingsOpen(true)}><Settings size={16} />设置</button>
+          <button className="header-icon" aria-label="设置" aria-haspopup="dialog" aria-expanded={settingsOpen}
+            onClick={() => setSettingsOpen(true)}><Settings size={18} aria-hidden="true" /></button>
         </div>
       </header>
       <main>

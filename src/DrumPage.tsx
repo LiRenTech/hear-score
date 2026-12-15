@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import { AudioLines, Check, Download, Drum, Headphones, Info, LoaderCircle, Minus, Pause, Play, Plus, RotateCcw, ShieldCheck, Square, Upload } from "lucide-react";
+import { ArrowUpRight, AudioLines, Check, Download, Drum, Headphones, Info, LoaderCircle, Minus, Pause, Play, Plus, RotateCcw, ShieldCheck, Square, Upload } from "lucide-react";
 import type { AudioTrack } from "./types";
 import { decodeFile, encodeWav, formatTime, SAMPLE_RATE } from "./lib/audio";
 import { DRUMS, drumDemoFile, type DrumMessage, type DrumResult } from "./lib/drums";
@@ -186,29 +186,35 @@ export default function DrumPage() {
   const status = phase === "decoding" ? "正在读取音频…" : phase === "analyzing" ? "正在提取鼓声与检测落点…" : phase === "done" ? "处理完成 · 可切换原音对照试听" : phase === "cancelled" ? "已停止 · 可重新提取" : phase === "error" ? "处理未完成" : "等待一段带鼓点的音乐";
   return <div className="app-shell drum-page">
     <header className="topbar">
-      <a className="brand" href="#/" aria-label="听谱首页"><span className="brand-icon"><AudioLines size={22} /></span><span>听谱 <small>HEARSCORE</small></span></a>
+      <div className="brand"><span className="brand-icon"><AudioLines size={22} /></span><span>听谱 <small>HEARSCORE</small></span></div>
       <WorkspaceNav mode="drums" />
-      <div className="header-right"><span className="local-badge"><span />浏览器内处理</span><ThemePicker /></div>
+      <div className="header-right"><ThemePicker /></div>
     </header>
-    <main><div className="workspace drum-workspace">
+    <main><div className="workspace">
       <aside className="sidebar">
-        <section className="panel drum-intro">
+        <section className="panel product-intro drum-intro">
           <div className="drum-eyebrow"><Drum size={17} /> DRUM LAB <span>实验版</span></div>
           <h1>把鼓点，单独听清。</h1>
           <p>提取打击乐声音，跟着波形与鼓谱落点，一拍一拍地扒。</p>
         </section>
-        <section className={`panel drum-upload ${dragging ? "dragging" : ""}`}
+        <section className={`panel upload-panel ${dragging ? "dragging" : ""}`}
           onDragOver={(e) => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)}
           onDrop={(e) => { e.preventDefault(); setDragging(false); const file = e.dataTransfer.files[0]; if (file) void load(file); }}>
-          <h2>导入音频</h2>
+          <div className="section-label"><span className="step-number">01</span> 导入音频 <span className="tiny-tag">本地文件</span></div>
           <input className="visually-hidden" ref={inputRef} type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac" aria-label="选择扒鼓音频"
             onChange={(e) => { const file = e.target.files?.[0]; if (file) void load(file); e.target.value = ""; }} />
-          <button className="drum-dropzone" onClick={() => inputRef.current?.click()}><Upload size={25} /><strong>{track ? "换一段音频" : "拖入带鼓点的音乐"}</strong><span>或点击选择文件</span><small>MP3 / WAV 等 · 5 分钟内 · 50 MB</small></button>
-          <button className="drum-demo" disabled={busy} onClick={() => void load(drumDemoFile(), true)}><Headphones size={17} />体验鼓与和弦示例</button>
-          <p className="drum-privacy"><ShieldCheck size={14} />音频保留在设备上</p>
+          <button className="dropzone" onClick={() => inputRef.current?.click()}>
+            <span className="upload-orbit"><Upload size={24} /></span>
+            <strong>{track ? "换一段音频" : "拖入带鼓点的音乐"}</strong>
+            <span>或点击选择文件</span><small>MP3 / WAV 等 · 5 分钟内 · 50 MB</small>
+          </button>
+          <button className="demo-button" disabled={busy} onClick={() => void load(drumDemoFile(), true)}>
+            <span><Headphones size={15} />体验鼓与和弦示例</span><ArrowUpRight size={15} />
+          </button>
+          <div className="privacy"><ShieldCheck size={13} />音频保留在设备上</div>
         </section>
-        <section className="panel drum-settings">
-          <h2>提取与谱面</h2>
+        <section className="panel settings-panel">
+          <div className="section-label"><span className="step-number">02</span> 提取与谱面</div>
           <label className="drum-field"><span>旋律抑制</span><Select label="旋律抑制强度" value={String(suppression)} onChange={(v) => setSuppression(Number(v))}
             options={[{ value: "1", label: "轻柔 · 保留鼓尾音" }, { value: "2", label: "均衡" }, { value: "4", label: "较强 · 减少旋律" }]} /></label>
           <button className="drum-reprocess" disabled={!track || busy} onClick={() => track && analyze(track)}><RotateCcw size={14} />{result && suppression !== appliedSuppression ? "应用新强度并重新提取" : "重新提取"}</button>

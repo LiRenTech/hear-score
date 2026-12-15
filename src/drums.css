@@ -1,21 +1,7 @@
 .drum-page { --drum-accent: #4eaaa1; }
-.drum-workspace { grid-template-columns: 300px minmax(0, 1fr); gap: 16px; padding: 16px; }
 .drum-page h2 { margin: 0; font-size: 16px; font-weight: 600; }
-.drum-page .sidebar { gap: 14px; }
-.drum-intro, .drum-upload, .drum-settings { padding: 20px; }
-.drum-intro { border-top: 3px solid var(--drum-accent); }
 .drum-eyebrow { display: flex; gap: 8px; align-items: center; color: var(--drum-accent); font-size: 12px; letter-spacing: 1px; }
 .drum-eyebrow span { margin-left: auto; padding: 3px 6px; background: var(--soft); color: var(--muted); font-size: 12px; letter-spacing: 0; }
-.drum-intro h1 { font-size: 23px; line-height: 1.45; margin: 20px 0 10px; letter-spacing: -0.5px; }
-.drum-intro p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
-.drum-dropzone { display: flex; flex-direction: column; width: 100%; gap: 11px; border: 1px dashed var(--grid-major); margin-top: 16px; padding: 24px 8px; background: var(--soft); }
-.drum-dropzone svg { color: var(--drum-accent); margin-bottom: 4px; }
-.drum-dropzone strong { font-size: 16px; font-weight: 500; }
-.drum-dropzone span { color: var(--muted); font-size: 14px; }
-.drum-dropzone small { font-size: 12px; color: var(--muted); }
-.drum-upload.dragging { border-color: var(--drum-accent); }
-.drum-demo { width: 100%; padding: 15px 0; color: var(--purple); font-size: 14px; }
-.drum-privacy { display: flex; gap: 7px; justify-content: center; margin: 0; color: var(--muted); font-size: 12px; }
 .drum-field { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; font-size: 14px; }
 .drum-field > span { display: flex; justify-content: space-between; }
 .drum-field b { font-weight: 400; color: var(--muted); }
@@ -70,32 +56,18 @@
 .drum-no-hits { margin: 0; padding: 12px 20px; color: var(--muted); font-size: 13px; line-height: 1.7; }
 .drum-page .error-banner { font-size: 14px; flex-shrink: 0; }
 @media (max-width: 1100px) {
-  .drum-workspace { grid-template-columns: 270px minmax(0, 1fr); padding: 12px; gap: 12px; }
   .drum-controls { gap: 10px; }
   .drum-score-heading > span { display: none; }
   .drum-score-footer { flex-wrap: wrap; }
 }
 @media (max-width: 760px) {
-  .drum-page .topbar { height: 58px; }
-  .drum-workspace { display: flex; padding: 12px; }
-  .drum-page .sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .drum-intro, .drum-limits { grid-column: 1 / -1; }
-  .drum-intro { padding: 16px; }
-  .drum-intro h1 { margin-top: 10px; }
-  .drum-upload, .drum-settings { padding: 14px; }
-  .drum-dropzone { padding: 23px 6px; }
-  .drum-dropzone strong { font-size: 14px; }
-  .drum-dropzone small { line-height: 1.6; }
+  .drum-limits { grid-column: 1 / -1; }
   .drum-score-panel { flex: auto; min-height: 700px; }
   .drum-timeline { flex: auto; max-height: 584px; }
   .drum-track-heading, .drum-controls, .drum-score-heading { padding-left: 14px; padding-right: 14px; }
   .drum-score-footer > div { flex-wrap: wrap; }
 }
 @media (max-width: 480px) {
-  .drum-page .sidebar { grid-template-columns: 1fr; }
-  .drum-page .brand { font-size: 16px; gap: 5px; }
-  .drum-page .brand-icon { display: none; }
-  .drum-page .theme-picker { padding: 4px; }
   .drum-page .theme-picker > svg { display: none; }
   .drum-controls { gap: 10px; }
   .drum-zoom { margin-left: 0; }

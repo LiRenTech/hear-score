@@ -183,9 +183,9 @@ export default function HummingPage() {
 
   return <div className="app-shell humming-page">
     <header className="topbar">
-      <a className="brand" href="#/" aria-label="听谱首页"><span className="brand-icon"><AudioLines size={24} /></span><span>听谱 <small>HEARSCORE</small></span></a>
+      <div className="brand"><span className="brand-icon"><AudioLines size={24} /></span><span>听谱 <small>HEARSCORE</small></span></div>
       <WorkspaceNav mode="humming" />
-      <div className="header-right"><span className="local-badge"><span />浏览器内处理</span><button className="help-button" aria-haspopup="dialog" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(true)}><Settings size={16} />设置</button></div>
+      <div className="header-right"><button className="header-icon" aria-label="设置" aria-haspopup="dialog" aria-expanded={settingsOpen} onClick={() => setSettingsOpen(true)}><Settings size={18} aria-hidden="true" /></button></div>
     </header>
     <main><div className="workspace">
       <aside className="sidebar">
